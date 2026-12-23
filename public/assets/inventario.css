@@ -1,0 +1,29 @@
+body {
+    margin: 1rem auto;
+    padding: 0 1rem;
+    max-width: 64rem;
+    font: 1rem/1.5 Arial, sans-serif;
+    color: #222;
+}
+
+header { border-bottom: 1px solid #bbb; }
+nav { padding: .5rem 0; }
+nav a { display: inline-block; margin-right: 1rem; }
+nav [aria-current] { font-weight: bold; }
+section { margin: 1.5rem 0; }
+.scroll { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td {
+    padding: .5rem;
+    border: 1px solid #ccc;
+    text-align: left;
+}
+th { background: #eee; }
+.num { text-align: right; }
+small, label { display: block; }
+label { margin: .5rem 0; }
+label input, label select { display: block; }
+input, select, button { font: inherit; }
+.acciones { display: flex; align-items: center; gap: .75rem; }
+[role="alert"] { color: #971d21; }

@@ -1,0 +1,41 @@
+MINI-ERP — SUBPROYECTO 4: REPORTES ANALÍTICOS Y AUDITORÍA
+
+Instalación local (Windows / PowerShell)
+1. Requiere PHP 8.0 o superior con pdo_mysql y mbstring, y MySQL 8.0.18 o superior.
+2. Desde la carpeta MiniERP, en una instalación nueva, abrir MySQL como administrador:
+   mysql -u root -p
+   En MySQL ejecutar: SOURCE sql/inventario_db.sql;
+   Guardar la contraseña aleatoria que devuelve CREATE USER. Salir con exit.
+   Si la base o el usuario ya existen, no volver a ejecutar el script ni borrar datos:
+   utilizar la instalación existente y su contraseña, o una instancia de prueba nueva.
+3. En PowerShell, desde MiniERP:
+   $env:INVENTARIO_DB_PASSWORD = Read-Host 'Contraseña de inventario_app'
+   php -S 127.0.0.1:8000 -t public
+4. Abrir http://127.0.0.1:8000/ en el navegador.
+
+Demostración en vivo (resultados esperados; realizar y grabar en la instalación real)
+- Crear categorías Prueba y Vacía. Editar el nombre de Prueba si se desea.
+- Crear dos productos en Prueba: Mouse, precio 150, stock 10; Teclado, precio 350, stock 5.
+- Consultar productos, editar el stock de Mouse a 8 y consultar la bitácora: ALTA y CAMBIO.
+- En Reportes, mínimo 0: Prueba debe tener 2 productos, 13 unidades y valor 2950;
+  Vacía debe mostrar ceros. Con mínimo 2, debe aparecer Prueba y no Vacía.
+  (Estos resultados suponen que los datos de prueba son los únicos de esas categorías.)
+- Intentar un precio o stock negativo: se debe rechazar sin modificar datos.
+- Eliminar un producto: debe quedar su registro BAJA con el estado anterior.
+- Eliminar la categoría Prueba: el producto restante debe conservarse sin categoría,
+  y su cambio debe aparecer en la bitácora. Consultar el reporte de Sin categoría.
+
+Prueba de ROLLBACK después de una escritura (solo en una base de prueba)
+- Crear una categoría con al menos un producto. Anotar categoría del producto y bitácora.
+- Desde MySQL como administrador, seleccionar inventario_db y crear temporalmente:
+  CREATE TRIGGER prueba_rollback BEFORE DELETE ON categorias
+  FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Fallo de prueba';
+- Desde el navegador, intentar eliminar la categoría de prueba.
+  El SP primero desvincula los productos y luego intenta eliminar la categoría.
+  El trigger temporal fuerza un error en el segundo paso; el manejador hace ROLLBACK
+  y RESIGNAL. Debe conservarse la categoría, la relación original del producto y no
+  debe persistir el registro CAMBIO de esa operación fallida.
+- Eliminar inmediatamente el trigger temporal como administrador:
+  DROP TRIGGER prueba_rollback;
+  No se incluye ese trigger en la instalación ni se debe usar en datos reales.
+- Estos son resultados esperados. Realizar las pruebas en una instalación local de desarrollo.
